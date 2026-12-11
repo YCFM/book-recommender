@@ -10,35 +10,35 @@ You are the data team of a reading app. Users rate the books they read. The head
 
 You answer with Spark: query 6 million ratings with the PySpark DataFrame API.
 
-This README has two parts. **Part 1** tells you how to start: the team, the data, the setup, the files, the tasks and the rules. **Part 2** is your project report: fill it in as you finish each task. The full instructions are in your teacher's repository: [Overview & rules](https://github.com/HaboussiCodes/BigData_course/tree/main/projects/spark%2Bml) and [Subject 4](https://github.com/HaboussiCodes/BigData_course/tree/main/projects/spark%2Bml/subject-4-book-recommender).
+This README has two parts. **Part 1** tells you how to start: the team, the data, the setup, the files, the tasks and the rules. **Part 2** is your project report: fill it in as you finish each task. The full instructions are in your teacher's repository: [Overview \& rules](https://github.com/HaboussiCodes/BigData_course/tree/main/projects/spark%2Bml) and [Subject 4](https://github.com/HaboussiCodes/BigData_course/tree/main/projects/spark%2Bml/subject-4-book-recommender).
 
 # Part 1 · Getting started
 
 ## Team
 
 | Member | Name | Student ID | GitHub username | Tasks |
-|---|---|---|---|---|
-| A |Mahdi Youcef |222233156914 |YCFM | 1-3: loading and cleaning, filtering and sorting, aggregation with `groupBy` |
-| B | Bourou Mohamed Lamine|222233150207 |lamine-br422 | 4-5: joins, Spark SQL |
-| C |Dabouz Younes |222233149207 |younesdabouz | 6-7: charts, window functions |
-| D | Melissa Benouarab |222233149817 | MelissaBenouarab | 8:  performance experiment |
-| E | | | | 9: to-read lists analysis |
+| --- | --- | --- | --- | --- |
+| A | Mahdi Youcef | 222233156914 | YCFM | 1-3: loading and cleaning, filtering and sorting, aggregation with `groupBy` |
+| B | Bourou Mohamed Lamine | 222233150207 | lamine-br422 | 4-5: joins, Spark SQL |
+| C | Dabouz Younes | 222233149207 | younesdabouz | 6-7: charts, window functions |
+| D | Melissa Benouarab | 222233149817 | MelissaBenouarab | 8:  performance experiment |
+| E | Bouchenak Salah Eddine | 33156207 | bouchenaksalahedine-droid | 9: to-read lists analysis |
 
 Your teacher gives each member one block of tasks. Each member commits the code of their own block, but everyone must understand the whole project: at the oral check, the teacher can ask any member about any task.
 
 ### Week 1 checklist
 
-- [ ] Create the repository **`book-recommender-group-X`** on GitHub, and add all the members and your teacher (`HaboussiCodes`).
-- [ ] Commit this `README.md` and the `.gitignore`.
-- [ ] Download the data into `data/` (section 1).
-- [ ] Every member installs the software and passes the quick check (section 2).
-- [ ] Member A pushes Task 1 first: all the other tasks start from its clean data.
+- \[ \] Create the repository **`book-recommender-group-X`** on GitHub, and add all the members and your teacher (`HaboussiCodes`).
+- \[ \] Commit this `README.md` and the `.gitignore`.
+- \[ \] Download the data into `data/` (section 1).
+- \[ \] Every member installs the software and passes the quick check (section 2).
+- \[ \] Member A pushes Task 1 first: all the other tasks start from its clean data.
 
 ## 1. Get the data
 
 The [goodbooks-10k dataset](https://github.com/zygmuntz/goodbooks-10k) on GitHub, built from Goodreads. No account is needed. Run these commands from the repository folder; on Windows, run them in Git Bash, which comes with Git:
 
-```bash
+```
 mkdir -p data && cd data
 for f in ratings books to_read book_tags tags; do
   curl -O https://raw.githubusercontent.com/zygmuntz/goodbooks-10k/master/$f.csv
@@ -47,7 +47,7 @@ cd ..
 ```
 
 | File | Content | Size |
-|---|---|---|
+| --- | --- | --- |
 | `ratings.csv` | `user_id`, `book_id`, `rating` (1 to 5) | 5,976,479 rows, 53,424 users, 10,000 books |
 | `books.csv` | Titles, authors, publication year, Goodreads average rating | 10,000 rows |
 | `to_read.csv` | `user_id`, `book_id` of books marked "to read" | 912,705 rows |
@@ -61,14 +61,14 @@ cd ..
 The whole project runs on a laptop in `local[*]` mode: no cluster is needed. Every member installs the same versions.
 
 | Software | Version | Install |
-|---|---|---|
+| --- | --- | --- |
 | Java (JDK) | 17, not 21 or later | [Temurin 17 LTS](https://adoptium.net) |
 | Python | 3.11 | [python.org/downloads](https://www.python.org/downloads/) |
 | PySpark and libraries | PySpark 3.5.x, pandas below 3 | `pip install "pyspark==3.5.*" "pandas<3" matplotlib pyarrow jupyter` |
 
 **Quick check** (every member, in a terminal):
 
-```bash
+```
 java -version      # must print 17.x
 python --version   # 3.11.x
 python -c "from pyspark.sql import SparkSession; s = SparkSession.builder.master('local[*]').getOrCreate(); print('Spark', s.version, 'works'); s.stop()"
@@ -76,7 +76,7 @@ python -c "from pyspark.sql import SparkSession; s = SparkSession.builder.master
 
 **First cell of the notebook:**
 
-```python
+```
 import os, sys
 os.environ["PYSPARK_PYTHON"] = sys.executable   # avoids worker errors on Windows
 from pyspark.sql import SparkSession, functions as F
@@ -86,11 +86,11 @@ spark = (SparkSession.builder.master("local[*]").appName("project")
 spark.sparkContext.setLogLevel("WARN")
 ```
 
-The [Setup section](https://github.com/HaboussiCodes/BigData_course/tree/main/projects/spark%2Bml#setup) of the Overview & rules lists the common errors and their fixes (wrong Java version, `winutils`, `OutOfMemoryError`…).
+The [Setup section](https://github.com/HaboussiCodes/BigData_course/tree/main/projects/spark%2Bml#setup) of the Overview \& rules lists the common errors and their fixes (wrong Java version, `winutils`, `OutOfMemoryError`…).
 
 ## 3. Repository layout
 
-```text
+```
 book-recommender-group-4/
 ├── README.md                       <- this file, completed as your report
 ├── Book_Recommender_Group4.ipynb   <- Tasks 1-7 and 9 (and 10 for G7)
@@ -108,31 +108,27 @@ The notebook has one markdown header per task, with the code, the outputs, the c
 ## 5. Tasks, owners and deadlines
 
 | Task | What you do | Member | Push by |
-|---|---|---|---|
-| 1 | Load and clean: read the five files, repair `books.csv` (`escape='"'`), add `first_author` |A |- |
-| 2 | Select, filter, sort: the best-rated books, books before 1900, Harry Potter |A| - |
-| 3 | Aggregate: ratings per star, ratings per user, ratings per book |A |-|
-| 4 | Joins: the most rated books, the most used tags, books nobody wants to read (`left_anti`) |B | -|
-| 5 | Spark SQL: the 10 best authors | B| -|
-| 6 | Charts: books per decade, ratings per book |C| - |
-| 7 | Window functions: the top 3 books of each genre, each book's share of its author's ratings |C | - |
+| --- | --- | --- | --- |
+| 1 | Load and clean: read the five files, repair `books.csv` (`escape='"'`), add `first_author` | A | - |
+| 2 | Select, filter, sort: the best-rated books, books before 1900, Harry Potter | A | - |
+| 3 | Aggregate: ratings per star, ratings per user, ratings per book | A | - |
+| 4 | Joins: the most rated books, the most used tags, books nobody wants to read (`left_anti`) | B | - |
+| 5 | Spark SQL: the 10 best authors | B | - |
+| 6 | Charts: books per decade, ratings per book | C | - |
+| 7 | Window functions: the top 3 books of each genre, each book's share of its author's ratings | C | - |
 | 8 | Performance: `local[1]` against `local[*]`, CSV against Parquet | D | - |
-| 9 |  o-read lists: identify the 10 most wanted books, the 10 books with the highest to-read / ratings ratio (at least 100 ratings), and analyse how the app could use these lists | E | - |
+| 9 | To-read lists: identify the 10 most wanted books, the 10 books with the highest to-read / ratings ratio (at least 100 ratings), and analyse how the app could use these lists | E | - |
 
-**Points (out 15):** 
+**Points (out 15):**
 
 ## 6. Rules
 
 - **Branches and Pull Requests:** one branch per task (`git checkout -b task6-yourname`), small commits as you progress, then a Pull Request to `main`, reviewed and merged by another member. One large commit at the end does not count.
-- **Your name on your code:** every notebook cell and every script section starts with a header. If your name appears on no code, you are treated as a non-contributor.
-
-  ```python
-  # ============================================
-  # Task 3: Aggregation with groupBy
-  # Author: First Last (ID: 12345)
-  # ============================================
-  ```
-
+- **Your name on your code:** every notebook cell and every script section starts with a header. If your name appears on no code, you are treated as a non-contributor.\
+  \# ============================================\
+  \# Task 3: Aggregation with groupBy\
+  \# Author: First Last (ID: 12345)\
+  \# ============================================
 - **Teacher access:** add your teacher (`HaboussiCodes`) as a collaborator of the repository during week 1.
 - **Data:** never commit the data, the Parquet copies or any large file. GitHub refuses files larger than 100 MB.
 - **AI tools:** allowed for debugging errors, conceptual explanations and comments. Generating a whole task or the whole pipeline is not allowed. At the oral check, a student who cannot explain their own code gets zero.
@@ -153,17 +149,17 @@ The notebook has one markdown header per task, with the code, the outputs, the c
 ### Task 1 · Load and clean
 
 | Question | Answer |
-|---|---|
-| Rows of ratings.csv / books.csv / to_read.csv / book_tags.csv / tags.csv | 5,976,479 / 10,000 / 912,705 / 999,912 / 34,252 |
+| --- | --- |
+| Rows of ratings.csv / books.csv / to\_read.csv / book\_tags.csv / tags.csv | 5,976,479 / 10,000 / 912,705 / 999,912 / 34,252 |
 | Columns of books.csv read as strings without escape='"' | `average_rating`, `ratings_count`, `work_ratings_count`, `work_text_reviews_count` |
-| The broken rows (book_id and title) | 6582: Ship's Boy"; 9265: ""The Lost Boy"" (incorrectly parsed titles) |
+| The broken rows (book\_id and title) | 6582: Ship's Boy"; 9265: ""The Lost Boy"" (incorrectly parsed titles) |
 
 ### Task 2 · Select, filter and sort
 
-#### The 10 books with the highest Goodreads average_rating (at least 100,000 ratings_count)
+#### The 10 books with the highest Goodreads average\_rating (at least 100,000 ratings\_count)
 
 | Title | Average rating | Ratings count |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Harry Potter Boxset (Harry Potter, #1-7) | 4.74 | 190,050 |
 | A Court of Mist and Fury (A Court of Thorns and Roses, #2) | 4.72 | 108,384 |
 | The Way of Kings (The Stormlight Archive, #1) | 4.64 | 144,822 |
@@ -178,7 +174,7 @@ The notebook has one markdown header per task, with the code, the outputs, the c
 #### Harry Potter books sorted by publication year
 
 | Title | Publication year |
-|---|---:|
+| --- | ---: |
 | Harry Potter and the Sorcerer's Stone (Harry Potter, #1) | 1997 |
 | Harry Potter and the Chamber of Secrets (Harry Potter, #2) | 1998 |
 | Harry Potter Boxset (Harry Potter, #1-7) | 1998 |
@@ -203,17 +199,16 @@ The notebook has one markdown header per task, with the code, the outputs, the c
 | Harry Potter and the Cursed Child - Parts One and Two (Harry Potter, #8) | 2016 |
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | Books first published before 1900 | 379 |
 | The 5 oldest books | The Epic of Gilgamesh (-1750), The Iliad/The Odyssey (-762), The Iliad (-750), The I Ching or Book of Changes (-750), The Odyssey (-720) |
-
 
 ### Task 3 · Aggregate with groupBy
 
 The number and the share of ratings for each star, from 1 to 5.
 
 | Rating | Number of ratings | Share (%) |
-|---:|---:|---:|
+| ---: | ---: | ---: |
 | 1 | 124,195 | 2.08 |
 | 2 | 359,257 | 6.01 |
 | 3 | 1,370,916 | 22.94 |
@@ -221,16 +216,15 @@ The number and the share of ratings for each star, from 1 to 5.
 | 5 | 1,983,093 | 33.18 |
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | Ratings per user: smallest / median / largest | 19 / 111 / 200 |
-
 
 ### Task 4 · Join tables
 
 #### The 10 most rated books
 
 | Title | Ratings | Dataset average rating | Goodreads average rating |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | The Hunger Games (The Hunger Games, #1) | 22806 | 4.2797 | 4.34 |
 | Harry Potter and the Sorcerer's Stone (Harry Potter, #1) | 21850 | 4.3514 | 4.44 |
 | To Kill a Mockingbird | 19088 | 4.3294 | 4.25 |
@@ -245,7 +239,7 @@ The number and the share of ratings for each star, from 1 to 5.
 #### The 10 most used tags
 
 | Tag name | Total count |
-|---|---:|
+| --- | ---: |
 | to-read | 140718761 |
 | currently-reading | 7507958 |
 | favorites | 4503173 |
@@ -258,15 +252,15 @@ The number and the share of ratings for each star, from 1 to 5.
 | owned | 1224279 |
 
 | Question | Answer |
-|---|---|
+| --- | --- |
 | Why can the two averages differ? | The dataset average is calculated using only the ratings in ratings.csv, while Goodreads' average rating is based on a different and generally larger set of ratings. Therefore, the two averages can differ. |
 | Which of the top tags are not genres? | to-read, currently-reading, favorites, books-i-own and owned describe reading status, personal preferences or book ownership. Young-adult describes a target audience, while classics is a literary category. |
-| Books that no user marked "to read" (left_anti) | 14 books. |
+| Books that no user marked "to read" (left\_anti) | 14 books. |
 
 #### Books never marked "to read"
 
 | Book ID | Title |
-|---:|---|
+| ---: | --- |
 | 3151 | Curious George Goes to the Hospital |
 | 3539 | Rudolph the Red-Nosed Reindeer |
 | 3996 | Krew elfów (Saga o Wiedźminie, #3) |
@@ -280,8 +274,7 @@ The number and the share of ratings for each star, from 1 to 5.
 | 8055 | The Frog and Toad Treasury: Frog and Toad are Friends/Frog and Toad Together/Frog and Toad All Year (Frog and Toad #1-3) |
 | 9120 | Pinocchio |
 | 9161 | Ouran High School Host Club, Vol. 3 (Ouran High School Host Club, #3) |
-| 9426 | Maid for the Billionaire (Legacy Collection, #1) | 
-
+| 9426 | Maid for the Billionaire (Legacy Collection, #1) |
 
 ### Task 5 · Best authors (Spark SQL)
 
@@ -289,7 +282,7 @@ The 10 authors with the highest average rating, among authors with at least 5 bo
 
 #### SQL query
 
-```sql
+```
 SELECT b.first_author,
        COUNT(DISTINCT b.book_id) AS number_of_books,
        COUNT(*) AS number_of_ratings,
@@ -306,7 +299,7 @@ LIMIT 10
 #### Results
 
 | First author | Number of books | Number of ratings | Average rating |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | Sarah J. Maas | 13 | 10134 | 4.4002 |
 | J.K. Rowling | 20 | 123781 | 4.3581 |
 | Shel Silverstein | 7 | 21321 | 4.3204 |
@@ -339,7 +332,7 @@ The first chart shows that most books in the dataset were published in the 2000s
 Books are considered part of a genre when their tag count is at least 100. Only books with at least 1,000 Goodreads ratings are included.
 
 | Genre | Rank | Title | Average rating |
-|---|---:|---|---:|
+| --- | ---: | --- | ---: |
 | Fantasy | 1 | Words of Radiance (The Stormlight Archive, #2) | 4.77 |
 | Fantasy | 2 | Harry Potter Boxed Set, Books 1-5 (Harry Potter, #1-5) | 4.77 |
 | Fantasy | 3 | Harry Potter Boxset (Harry Potter, #1-7) | 4.74 |
@@ -359,7 +352,7 @@ Books are considered part of a genre when their tag count is at least 100. Only 
 #### Share of each book in its author's ratings
 
 | Author | Title | Ratings | Total author ratings | Share (%) |
-|---|---|---:|---:|---:|
+| --- | --- | ---: | ---: | ---: |
 | Harper Lee | To Kill a Mockingbird | 19,088 | 21,321 | 89.53 |
 | Harper Lee | Go Set a Watchman | 2,233 | 21,321 | 10.47 |
 | Suzanne Collins | The Hunger Games (The Hunger Games, #1) | 22,806 | 58,698 | 38.85 |
@@ -379,43 +372,87 @@ The top three books of each genre were ranked using their Goodreads average rati
 For Harper Lee, To Kill a Mockingbird represents 89.53% of her total ratings in the dataset. For Suzanne Collins, The Hunger Games represents 38.85% of her total ratings, while Catching Fire and Mockingjay also account for significant shares.
 
 Therefore, Harper Lee depends much more on a single book than Suzanne Collins.
+
 ## Phase B: execution and performance (Tasks 8-9)
 
 ### Task 8 · Performance experiment
 
-*Run time of Task 3 on the full data. Run each setting 3 times and give the average. Time an action (`count()`, `collect()` or a write), not a transformation.*
+*Run time of Task 3 on the full data. Run each setting 3 times and give the average. Time an action (`count()`,* *`collect()`* *or a write), not a transformation.*
 
 | Setting | Run 1 (s) | Run 2 (s) | Run 3 (s) | Average (s) |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `local[1]`, `ratings.csv` | 11.24 | 8.87 | 8.85 | 9.65 |
 | `local[*]`, `ratings.csv` | 2.53 | 1.76 | 1.62 | 1.97 |
 | `local[*]`, Parquet copy | 1.56 | 0.51 | 0.47 | 0.84 |
 
-*One or two sentences per result: what changed, and why.*
-Performance analysis
+*One or two sentences per result: what changed, and why.* Performance analysis
 
-Using local[*] instead of local[1] reduced the average execution time from 9.65 seconds to 1.97 seconds (about 4.90 times faster), because Spark could use multiple CPU cores.
+Using local\[\*\] instead of local\[1\] reduced the average execution time from 9.65 seconds to 1.97 seconds (about 4.90 times faster), because Spark could use multiple CPU cores.
 
 Using Parquet instead of CSV reduced the average execution time from 1.97 seconds to 0.84 seconds (about 2.35 times faster), because Parquet's columnar storage format is more efficient for analytical queries.
 
 The first Parquet run was slower than the following runs, possibly because of JVM warm-up and file-system caching.
-## Task 9· To-read lists
 
-*The 10 most wanted books (marked "to read" by the most users), and the 10 books with the highest ratio of to-read count / number of ratings (at least 100 ratings).*
+### Task 9 · To-read lists
+
+**Author:** Bouchenak Salah Eddine (ID: 33156207)
+
+#### The 10 most wanted books
+
+The `to_read` DataFrame was grouped by `book_id`, and the counts were joined with `books` to retrieve the titles. The results were sorted by descending to-read count.
+
+| Book ID | Title | To-read count |
+| --- | --- | --- |
+| 47 | The Book Thief | 2772 |
+| 143 | All the Light We Cannot See | 1967 |
+| 113 | Catch-22 | 1840 |
+| 13 | 1984 | 1812 |
+| 11 | The Kite Runner | 1767 |
+| 45 | Life of Pi | 1717 |
+| 139 | Miss Peregrine’s Home for Peculiar Children (Miss Peregrine’s Peculiar Children, #1) | 1650 |
+| 39 | A Game of Thrones (A Song of Ice and Fire, #1) | 1619 |
+| 65 | Slaughterhouse-Five | 1608 |
+| 35 | The Alchemist | 1576 |
+
+#### Overlap between to-read lists and ratings
 
 | Question | Answer |
-|---|---|
-| To-read entries that the same user also rated | |
-| What kind of books have the highest ratio? | |
+| --- | --- |
+| Total to-read entries | 912,705 |
+| To-read entries that the same user also rated | 2,200 matching entries |
+| Overlap percentage | 0.24% |
 
-*3-4 sentences: how could the app use the to-read lists?*
+The inner join on both `user_id` and `book_id` identified 2,200 matching entries. This low overlap suggests that the two datasets capture largely different user-book interactions. Without timestamps, the order of wishlisting and rating cannot be determined.
+
+#### The 10 books with the highest to-read / ratings ratio
+
+The `per_book` DataFrame from Task 3 was reused to calculate the ratio of to-read count to the number of ratings in the dataset. Only books with at least 100 ratings were included. Ratios were rounded to four decimal places after ranking.
+
+| Book ID | Title | To-read count | Ratings | Ratio |
+| --- | --- | --- | --- | --- |
+| 4161 | James Potter and the Hall of Elders' Crossing (James Potter, #1) | 400 | 149 | 2.6846 |
+| 7373 | A Court of Wings and Ruin (A Court of Thorns and Roses, #3) | 384 | 151 | 2.543 |
+| 5259 | Heartless | 406 | 237 | 1.7131 |
+| 4147 | You Are Not So Smart: Why You Have Too Many Friends on Facebook, Why Your Memory Is Mostly Fiction, and 46 Other Ways You're Deluding Yourself | 208 | 126 | 1.6508 |
+| 4032 | All the Ugly and Wonderful Things | 530 | 334 | 1.5868 |
+| 9107 | Growing Up Amish | 151 | 103 | 1.466 |
+| 7448 | King's Cage (Red Queen, #3) | 284 | 195 | 1.4564 |
+| 8695 | The Archived (The Archived, #1) | 202 | 144 | 1.4028 |
+| 7632 | Passenger (Passenger, #1) | 235 | 168 | 1.3988 |
+| 3103 | Trigger Warning: Short Fictions and Disturbances | 525 | 382 | 1.3743 |
+
+**What kind of books have the highest ratio?** Fantasy and speculative fiction are prominent in the top 10, including *James Potter and the Hall of Elders' Crossing*, *A Court of Wings and Ruin*, *Heartless* and *King's Cage*. The list also contains nonfiction and contemporary fiction. These books have substantial wishlist interest relative to their rating counts; the ratio does not establish future reading or rating behaviour.
+
+#### Business interpretation
+
+The most wishlisted books can help the application identify popular titles and improve its recommendations. The low overlap between reading lists and ratings suggests that wishlist activity provides a complementary signal of user interest. Books with a high to-read/rating ratio can be highlighted to encourage discovery and engagement. The application could also offer personalized reminders about books in users' reading lists.
 
 ## Member contributions
 
 | Member | Name | Tasks | Commits | Pull Requests | What I did |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | A | Mahdi Youcef | 1-3 | 10 | 3 | Loaded and cleaned the data, filtered and sorted books, and performed aggregations using groupBy. |
 | B | Bourou Mohamed Lamine | 4-5 | 8 | 2 | Performed inner and left anti joins, analysed books and tags, ranked the top 10 authors using Spark SQL, and documented the results. |
-| C |Dabouz Younes | 6-7 |7|3|Created publication decade and ratings distribution charts, ranked books by genre using window functions, calculated each book's share of author ratings, and analysed the results. |
-| D | Melissa Benouarab | 8 | 3 | 2 | Conducted the performance experiment by comparing Task 3 execution times using local[1] and local[*], with CSV and Parquet formats. Ran each configuration three times, calculated the averages, and analysed the results |
-| E | | 9 | | | |
+| C | Dabouz Younes | 6-7 | 7 | 3 | Created publication decade and ratings distribution charts, ranked books by genre using window functions, calculated each book's share of author ratings, and analysed the results. |
+| D | Melissa Benouarab | 8 | 3 | 2 | Conducted the performance experiment by comparing Task 3 execution times using local\[1\] and local\[\*\], with CSV and Parquet formats. Ran each configuration three times, calculated the averages, and analysed the results |
+| E | Bouchenak Salah Eddine | 9 | 2 | 1 | Analysed the most wishlisted books, measured user-book overlap between reading lists and ratings, ranked books by to-read/rating ratio, and documented the results and business implications. |
